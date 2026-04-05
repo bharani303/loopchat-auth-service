@@ -1,0 +1,119 @@
+================================================================================
+PROJECT: User Microservice
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+The User Microservice is a core component for managing user identities,
+authentication, and profiles in a microservices ecosystem. It features 
+secure registration, JWT-based login, OTP verification via email, and
+comprehensive profile management.
+
+2. TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+- Version: 0.0.1-SNAPSHOT
+- Java Version: 23
+- Framework: Spring Boot 3.3.2
+- Database: MySQL (jdbc:mysql://localhost:3306/usermicroservice)
+- Authentication: Spring Security + JWT (JSON Web Tokens)
+- Data Access: Spring Data JPA (Hibernate)
+- Utilities: Lombok, Resend API (for OTP/Email)
+- Dependency Management: Maven
+
+3. DATABASE CONFIGURATION
+--------------------------------------------------------------------------------
+- Port: 3306 (standard MySQL)
+- Database Name: usermicroservice
+- Username: root
+- Password: [MASKED in file but provided as "1234"]
+- DDL Mode: update (Hibernate automatically manages table creation)
+
+4. API DOCUMENTATION (A TO Z)
+--------------------------------------------------------------------------------
+The server runs on http://localhost:8081. Base path for all endpoints: /auth
+
+[A] REGISTER
+    - Endpoint: POST /auth/register
+    - Description: Creates a new user record.
+    - Body Type: JSON (RegisterRequest)
+    - Fields: 
+        - username (String)
+        - email (String)
+        - phoneNumber (String)
+        - dateOfBirth (String: YYYY-MM-DD)
+        - gender (String: MALE/FEMALE)
+        - password (String)
+
+[B] LOGIN
+    - Endpoint: POST /auth/login
+    - Description: Authenticates user credentials and returns a JWT token.
+    - Body Type: JSON (LoginRequest)
+    - Fields: 
+        - email (String)
+        - password (String)
+    - Response: JSON (AuthResponse containing token & user metadata)
+
+[C] SEND OTP
+    - Endpoint: POST /auth/send-otp
+    - Description: Sends an OTP to the specified email using Resend API.
+    - Params: email (RequestParam)
+    - Returns: Confirmation message ("OTP sent to [email]")
+
+[D] VERIFY OTP
+    - Endpoint: POST /auth/verify-otp
+    - Description: Validates an OTP received by the user.
+    - Params:
+        - email (RequestParam)
+        - otp (RequestParam)
+    - Returns: Status message ("OTP verified successfully" or failure)
+
+[E] COMPLETE PROFILE
+    - Endpoint: PUT /auth/complete-profile
+    - Description: Sets profile image and bio for a newly registered user.
+    - Body Type: JSON (ProfileRequest)
+    - Fields:
+        - email (String)
+        - profileImage (String: Base64 or URL)
+        - bio (String)
+
+[F] UPDATE PROFILE
+    - Endpoint: PUT /auth/update-profile
+    - Description: Updates profile details for an existing user.
+    - Body Type: JSON (ProfileRequest)
+    - Fields: (same as complete-profile)
+
+[G] FORGOT PASSWORD
+    - Endpoint: POST /auth/forgot-password
+    - Description: Initiates password reset process.
+    - Body Type: JSON (ForgotPasswordRequest)
+    - Fields:
+        - email (String)
+        - token (String)
+        - newPassword (String)
+
+[H] SEARCH USERS
+    - Endpoint: GET /auth/search
+    - Description: Queries users by username fragment.
+    - Params: username (RequestParam)
+    - Returns: List of UserResponse objects (id, username, profileImage, etc.)
+
+5. KEY PROJECT STRUCTURE
+--------------------------------------------------------------------------------
+- src/main/java/com/example/usermicroservice:
+  ├── Controller/   - API Route Handlers
+  ├── Service/      - Core Business Logic
+  ├── Repository/   - Database Access Layers (JPA)
+  ├── model/        - Database Entities (User.java)
+  ├── security/     - JWT & Security Configuration
+  └── dto/          - Data Transfer Objects for API Requests/Responses
+
+6. SECURITY IMPLEMENTATION
+--------------------------------------------------------------------------------
+- JWT: Stateless authentication, tokens are validated per-request.
+- Password Hashing: BCrypt (managed by Spring Security).
+- Path Protection: All paths starting with /auth are typically allowed for signup/login, 
+                   with profile actions secured by JWT context.
+
+================================================================================
+END OF DOCUMENT
+================================================================================

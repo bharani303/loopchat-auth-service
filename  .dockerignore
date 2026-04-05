@@ -1,0 +1,14 @@
+target/
+*.jar
+.mvn/
+mvnw
+mvnw.cmd
+.devcontainer/
+.idea/
+.project
+.settings/
+.vscode/
+bin/
+Dockerfile
+.dockerignore
+.gitignore
